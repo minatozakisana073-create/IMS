@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Term 1 Reviewer - Game Show Edition</title>
+<style>
+:root {
+  --bg-radial: radial-gradient(circle at 50% 10%, #1e3a8a 0%, #020617 100%);
+  --board-bg: rgba(15, 23, 42, 0.7);
+  --cell-grad: linear-gradient(180deg, #60a5fa 0%, #2563eb 45%, #1e40af 100%);
+  --cell-hover: linear-gradient(180deg, #93c5fd 0%, #3b82f6 45%, #2563eb 100%);
+  --gold: #fbbf24;
+  --gold-grad: linear-gradient(180deg, #fef08a 0%, #eab308 50%, #b45309 100%);
+  --text-light: #f8fafc;
+  --correct: #10b981;
+  --wrong: #f43f5e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-radial);
+  color: var(--text-light);
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+button, input { font: inherit; outline: none; }
+button { cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hidden { display: none !important; }
+
+.screen {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+
+/* --- 1. COVER SCREEN --- */
+#coverScreen {
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 0%, #2e4a8a 0%, #0f172a 70%);
+}
+.cover-content { text-align: center; perspective: 1000px; }
+.cover-content h2 { color: #93c5fd; font-size: clamp(1.2rem, 3vh, 2rem); text-transform: uppercase; letter-spacing: 4px; margin-bottom: 5px; text-shadow: 0 0 15px rgba(147, 197, 253, 0.8); }
+.cover-content h1 { font-size: clamp(3rem, 10vw, 6rem); line-height: 1; margin-bottom: 2vh; text-transform: uppercase; letter-spacing: -2px; background: var(--gold-grad); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 15px 20px rgba(0,0,0,0.8)); position: relative; }
+.cover-content h1::after { content: "REVIEWER"; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; text-shadow: 0 5px 30px rgba(245, 158, 11, 0.6), 0 15px 15px rgba(0,0,0,0.9); background: none; -webkit-background-clip: unset; color: transparent; }
+.badges { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4vh; }
+.badge { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: clamp(0.7rem, 1.5vh, 0.9rem); color: #e0f2fe; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+.start-btn { background: var(--gold-grad); color: #78350f; border: none; padding: clamp(12px, 2vh, 20px) clamp(30px, 5vw, 60px); border-radius: 50px; font-size: clamp(1.1rem, 2.5vh, 1.5rem); font-weight: 900; text-transform: uppercase; box-shadow: inset 0 3px 6px rgba(255,255,255,0.9), inset 0 -4px 6px rgba(0,0,0,0.4), 0 8px 0 #78350f, 0 15px 25px rgba(0,0,0,0.6); }
+.start-btn:active { transform: translateY(8px); box-shadow: inset 0 3px 6px rgba(255,255,255,0.9), inset 0 -2px 4px rgba(0,0,0,0.4), 0 0 0 #78350f, 0 5px 10px rgba(0,0,0,0.6); }
+.setup { margin-top: 2vh; padding: 15px; background: rgba(0,0,0,0.5); border-radius: 16px; max-width: 300px; margin-inline: auto; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+.setup input { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: white; border-radius: 8px; text-align: center; font-weight: bold; }
+.setup input::placeholder { color: rgba(255,255,255,0.6); font-weight: normal; }
+.edit-toggle { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 0.8rem; text-decoration: underline; margin-top: 2vh; }
+
+/* --- 2. MECHANICS SCREEN --- */
+#mechanicsScreen { align-items: center; justify-content: center; background: radial-gradient(circle at 50% 50%, #1e40af 0%, #020617 100%); }
+.mechanics-card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); padding: clamp(20px, 4vh, 40px); border-radius: 24px; border: 2px solid #3b82f6; max-width: 800px; width: 95%; box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 20px rgba(59,130,246,0.3); display: flex; flex-direction: column; gap: 15px; }
+.mechanics-title { color: var(--gold); text-align: center; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 10px; text-transform: uppercase; font-weight: 900; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+.rule-item { display: flex; align-items: flex-start; gap: 15px; background: rgba(255,255,255,0.05); padding: clamp(12px, 2vh, 20px); border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 2px 5px rgba(255,255,255,0.05); }
+.rule-icon { font-size: clamp(2rem, 4vw, 2.5rem); background: var(--gold-grad); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+.rule-text h3 { color: #93c5fd; margin-bottom: 5px; font-size: clamp(1.1rem, 2.5vw, 1.3rem); text-transform: uppercase; letter-spacing: 1px; }
+.rule-text p { color: #e2e8f0; font-size: clamp(0.95rem, 2vw, 1.1rem); line-height: 1.4; }
+.btn-container { text-align: center; margin-top: 20px; }
+
+/* --- 3. BLACK & WHITE SCRIPT SCREEN --- */
+#scriptScreen { 
+  align-items: center; 
+  justify-content: center; 
+  background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%); 
+  padding: 15px; 
+}
+.script-container {
+  max-width: 900px;
+  width: 100%;
+  height: 82vh;
+  display: flex;
+  flex-direction: column;
+}
+.script-paper {
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: clamp(1.15rem, 2.5vh, 1.4rem);
+  line-height: 1.5;
+  padding: clamp(25px, 4vh, 45px);
+  border-radius: 8px;
+  flex-grow: 1;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.9);
+  border: 2px solid #000000;
+}
+.script-paper b { font-weight: 900; color: #000000; letter-spacing: 1px; }
+.script-scene { margin-top: 20px; margin-bottom: 10px; font-weight: 900; color: #000000; text-transform: uppercase; }
+.dialogue-block { width: 75%; margin: 18px auto; text-align: center; }
+.dialogue-character { font-weight: 900; color: #000000; margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.dialogue-paren { font-style: italic; color: #000000; margin-bottom: 4px; font-size: 0.9em; }
+.dialogue-text { text-align: left; margin: 0 auto; display: inline-block; color: #000000; font-weight: bold; }
+.script-paper::-webkit-scrollbar { width: 12px; }
+.script-paper::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 8px; }
+.script-paper::-webkit-scrollbar-thumb { background: #000000; border-radius: 8px; }
+
+/* --- 4. IN-GAME HEADER & CONTROLS --- */
+.game-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  gap: 15px;
+}
+.header { display: flex; justify-content: space-between; gap: 15px; flex-grow: 1; }
+.team-panel { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.score-box { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(12px); padding: 10px 20px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; border: 2px solid rgba(255,255,255,0.2); box-shadow: inset 0 2px 5px rgba(255,255,255,0.2), 0 6px 15px rgba(0,0,0,0.3); transition: all 0.3s; }
+.score-box.active { background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240,249,255,1)); border-color: #3b82f6; box-shadow: inset 0 2px 5px rgba(255,255,255,1), 0 0 25px rgba(59, 130, 246, 0.6); transform: scale(1.03); }
+.score-box.active .team-name { color: #0f172a; }
+.team-name { font-weight: bold; font-size: clamp(0.9rem, 2vh, 1.2rem); color: #e2e8f0; }
+.team-score { font-weight: 900; font-size: clamp(1.4rem, 3vh, 2rem); color: var(--gold); text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+.score-box.active .team-score { color: #2563eb; text-shadow: none; }
+
+.end-early-btn {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.3), 0 4px 10px rgba(0,0,0,0.4);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.end-early-btn:active { transform: translateY(2px); }
+
+/* POWER UPS */
+.pu-tray { display: flex; gap: 8px; height: clamp(28px, 4vh, 36px); }
+.pu-btn { flex: 1; background: var(--gold-grad); border: none; border-radius: 8px; font-weight: 800; font-size: clamp(0.6rem, 1.2vh, 0.8rem); color: #78350f; box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.3), 0 4px 0 #b45309; opacity: 0.3; filter: grayscale(1); pointer-events: none; }
+.pu-btn.active-pu { opacity: 1; filter: grayscale(0); pointer-events: auto; animation: pulse 2s infinite; }
+.pu-btn.active-pu:active { transform: translateY(4px); box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -1px 2px rgba(0,0,0,0.3), 0 0 0 #b45309; }
+@keyframes pulse { 0%, 100% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.3), 0 4px 0 #b45309; } 50% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.3), 0 4px 0 #b45309, 0 0 15px rgba(251, 191, 36, 1); } }
+
+/* --- DIMENSIONAL BOARD --- */
+.board { flex-grow: 1; display: grid; grid-template-rows: min-content repeat(6, 1fr); grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--board-bg); padding: 10px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(15px); min-height: 0; box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 10px 30px rgba(0,0,0,0.6); }
+.category-title { background: linear-gradient(180deg, rgba(15,23,42,0.8) 0%, rgba(0,0,0,0.9) 100%); color: #bae6fd; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; font-weight: 900; font-size: clamp(0.7rem, 1.8vh, 1.1rem); text-transform: uppercase; border-radius: 12px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); border: 1px solid rgba(255,255,255,0.1); border-bottom: 3px solid #3b82f6; box-shadow: inset 0 2px 5px rgba(255,255,255,0.1); }
+.board-cell { background: var(--cell-grad); color: var(--gold); border: 1px solid #93c5fd; border-radius: 12px; font-size: clamp(1.2rem, 3.5vh, 2.5rem); font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; text-shadow: 0 2px 6px rgba(0,0,0,0.8); box-shadow: inset 0 3px 6px rgba(255,255,255,0.5), inset 0 -4px 6px rgba(0,0,0,0.5), 0 6px 10px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+.board-cell::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%); border-radius: 12px 12px 0 0; pointer-events: none; }
+.board-cell::after { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transform: skewX(-20deg); transition: 0.3s ease-in-out; }
+.board-cell:hover:not(.played)::after { left: 200%; }
+.board-cell:hover:not(.played) { background: var(--cell-hover); transform: translateY(-2px); box-shadow: inset 0 3px 6px rgba(255,255,255,0.7), inset 0 -4px 6px rgba(0,0,0,0.4), 0 8px 15px rgba(0,0,0,0.6); }
+.board-cell:active:not(.played) { transform: translateY(4px); box-shadow: inset 0 3px 6px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5); }
+.board-cell.played { color: transparent; background: rgba(15, 23, 42, 0.6); box-shadow: inset 0 4px 10px rgba(0,0,0,0.8); border-color: transparent; cursor: default; pointer-events: none; }
+
+/* --- 5. MODAL WINDOW --- */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 100; opacity: 0; visibility: hidden; transition: 0.2s; padding: 20px; }
+.modal-overlay.active { opacity: 1; visibility: visible; }
+.modal-content { 
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%); 
+  width: min(950px, 95%); 
+  max-height: 90vh; 
+  display: flex; 
+  flex-direction: column; 
+  border-radius: 28px; 
+  padding: clamp(30px, 5vh, 50px); 
+  text-align: center; 
+  box-shadow: 0 40px 80px rgba(0,0,0,0.8), inset 0 0 0 6px #3b82f6, inset 0 0 25px rgba(255,255,255,1); 
+  transform: scale(0.9); 
+  transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); 
+}
+.modal-overlay.active .modal-content { transform: scale(1); }
+.modal-header { color: #1d4ed8; font-weight: 900; font-size: clamp(1.2rem, 3vh, 1.6rem); margin-bottom: 2vh; text-transform: uppercase; letter-spacing: 1px; }
+.question-text { 
+  font-size: clamp(1.4rem, 4vh, 2.2rem); 
+  font-weight: 800; 
+  color: #0f172a; 
+  margin-bottom: 3vh; 
+  line-height: 1.4; 
+  text-shadow: 0 1px 2px rgba(255,255,255,0.8); 
+}
+.options-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 2.5vh; flex-shrink: 0; }
+@media(min-width: 600px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+
+.option-btn { 
+  background: #ffffff; 
+  border: 2px solid #cbd5e1; 
+  color: #1e293b; 
+  border-radius: 18px; 
+  padding: clamp(16px, 3vh, 24px); 
+  text-align: left; 
+  font-weight: 700; 
+  font-size: clamp(1.1rem, 2.6vh, 1.35rem); 
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.05), 0 4px 8px rgba(0,0,0,0.1); 
+}
+.option-btn:hover:not(:disabled) { background: #eff6ff; border-color: #3b82f6; transform: translateY(-2px); box-shadow: inset 0 -3px 0 rgba(59, 130, 246, 0.1), 0 6px 14px rgba(59, 130, 246, 0.2); }
+.option-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 0 rgba(59, 130, 246, 0.1); }
+.option-btn.correct { background: #dcfce7; border-color: var(--correct); color: #064e3b; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 0 var(--correct); transform: translateY(2px); }
+.option-btn.wrong { background: #fee2e2; border-color: var(--wrong); color: #7f1d1d; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 2px 0 var(--wrong); transform: translateY(2px); }
+.option-btn:disabled { cursor: default; }
+.option-btn.faded { opacity: 0.15; pointer-events: none; filter: grayscale(1); }
+
+.feedback-area { margin-top: auto; padding: clamp(15px, 3vh, 25px); border-radius: 18px; background: rgba(0,0,0,0.03); border: 2px solid transparent; }
+.btn-close { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: white; border: none; padding: 16px 40px; border-radius: 14px; font-weight: 800; margin-top: 15px; text-transform: uppercase; box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 4px 12px rgba(0,0,0,0.3); font-size: 1.2rem; }
+.btn-close:active { transform: translateY(3px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 0 0 rgba(0,0,0,0.3); }
+
+/* TOAST */
+#toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150px); background: var(--gold-grad); color: #78350f; padding: 12px 30px; border-radius: 50px; font-weight: 900; box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 10px 30px rgba(0,0,0,0.5); transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 200; border: 3px solid #fff; font-size: 1.1rem; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* END SCREEN & TALLY */
+#endScreen { align-items: center; justify-content: center; text-align: center; }
+.end-card { background: rgba(255,255,255,0.1); backdrop-filter: blur(15px); padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.3); box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.1); max-width: 600px; width: 90%; }
+.tally-box { background: rgba(0, 0, 0, 0.3); border-radius: 16px; padding: 20px; margin: 20px 0; border: 1px solid rgba(255,255,255,0.15); }
+</style>
+</head>
+<body>
+
+<div id="toast">🌟 Power-Up Unlocked!</div>
+
+<!-- 1. COVER SCREEN -->
+<section class="screen" id="coverScreen">
+  <div class="cover-content">
+    <h2>Term 1</h2>
+    <h1>Reviewer</h1>
+    <div class="badges">
+      <div class="badge">2 TEAMS</div>
+      <div class="badge">24 ITEMS</div>
+      <div class="badge">3 FIXED POWERS</div>
+      <div class="badge">AUTO-POINTS</div>
+    </div>
+    <button class="start-btn" onclick="showMechanics()">Start Game</button>
+    <br>
+    <button class="edit-toggle" onclick="toggleSetup()">Edit Team Names</button>
+    <div class="setup hidden" id="setupForm">
+      <input id="team1Input" value="Team A" placeholder="Team 1 Name">
+      <input id="team2Input" value="Team B" placeholder="Team 2 Name">
+    </div>
+  </div>
+</section>
+
+<!-- 2. MECHANICS SCREEN -->
+<section class="screen hidden" id="mechanicsScreen">
+  <div class="mechanics-card">
+    <h2 class="mechanics-title">How to Play</h2>
+    
+    <div class="rule-item">
+      <div class="rule-icon">👥</div>
+      <div class="rule-text">
+        <h3>1. Two Teams, Take Turns</h3>
+        <p>You are split into two teams. On your turn, pick a tile from the board. The higher the points, the harder the question!</p>
+      </div>
+    </div>
+    
+    <div class="rule-item">
+      <div class="rule-icon">🎯</div>
+      <div class="rule-text">
+        <h3>2. Answer to Score</h3>
+        <p>Read the question and click the correct answer. If you get it right, your team earns the points. If you get it wrong, you get 0 points and your turn ends.</p>
+      </div>
+    </div>
+
+    <div class="rule-item">
+      <div class="rule-icon">🌟</div>
+      <div class="rule-text">
+        <h3>3. Hidden Power-Ups</h3>
+        <p>Three specific secret tiles hide special powers you can use on your turn:<br>
+        🔄 <b>SWAP:</b> Swap your team's score with the other team!<br>
+        ✂️ <b>50/50:</b> Removes two wrong answers to help you guess.<br>
+        💯 <b>+100 PTS:</b> Instantly grants 100 bonus points to your team!</p>
+      </div>
+    </div>
+
+    <div class="btn-container">
+      <button class="start-btn" onclick="showScript()">Read the Screenplay</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. BLACK & WHITE SCRIPT SCREEN -->
+<section class="screen hidden" id="scriptScreen">
+  <div class="script-container">
+    <div class="script-paper">
+      <div class="script-scene">INT. AUDITORIUM – DAY – PRESENT</div>
+      Ellie stands onstage in her graduation gown.<br><br>
+      
+      <div class="dialogue-block">
+        <div class="dialogue-character">ELLIE</div>
+        <div class="dialogue-text">"Four years ago, I wasn't sure I'd even make it here."</div>
+      </div>
+      
+      <div style="text-align: right; margin-top: 15px;"><b>FADE TO:</b></div><br>
+      
+      <div><b>SUPER: "FOUR YEARS EARLIER..."</b></div><br>
+      
+      <div class="script-scene">EXT. SCHOOL GROUNDS – DAY</div>
+      Ellie sits on a bench, crying as she looks at her test paper.<br><br>
+      
+      <div class="dialogue-block">
+        <div class="dialogue-character">ELLIE</div>
+        <div class="dialogue-paren">(crying)</div>
+        <div class="dialogue-text">"I got a low mark. I studied so hard. Maybe I'm not good enough to be valedictorian."</div>
+      </div>
+      
+      <div class="dialogue-block">
+        <div class="dialogue-character">BRENT</div>
+        <div class="dialogue-text">"One low mark doesn't decide your future."</div>
+      </div>
+      
+      <div class="dialogue-block">
+        <div class="dialogue-character">ELLIE</div>
+        <div class="dialogue-text">"But what if I can't do better?"</div>
+      </div>
+      
+      <div class="dialogue-block">
+        <div class="dialogue-character">BRENT</div>
+        <div class="dialogue-paren">(softly)</div>
+        <div class="dialogue-text">"Then try again."</div>
+      </div>
+      
+      Ellie looks at her test paper, wiping her tears.<br><br>
+      
+      <div style="text-align: right; margin-top: 15px;"><b>DISSOLVE TO:</b></div><br>
+      
+      <div class="script-scene">INT. AUDITORIUM – DAY – PRESENT</div>
+      Ellie smiles at the audience.<br><br>
+      
+      <div class="dialogue-block">
+        <div class="dialogue-character">ELLIE</div>
+        <div class="dialogue-text">"For a moment, I thought one failure was enough to end my dream. But it wasn't the end—it was only the beginning."</div>
+      </div>
+      
+      The audience applauds.<br><br>
+      
+      <div style="text-align: right; margin-top: 15px;"><b>FADE TO:</b></div><br>
+      
+      <div><b>SUPER: "TEN YEARS LATER..."</b></div><br>
+      
+      <div class="script-scene">INT. CLASSROOM – DAY</div>
+      An older Ellie writes on the board as her students watch.<br>
+      She smiles.<br><br>
+      
+      <div style="text-align: right; margin-top: 15px;"><b>FADE OUT.</b></div>
+    </div>
+  </div>
+  
+  <div class="btn-container" style="margin-top: 15px;">
+    <button class="start-btn" onclick="startGame()">Let's Play!</button>
+  </div>
+</section>
+
+<!-- 4. MAIN GAME SCREEN -->
+<section class="screen hidden" id="gameScreen">
+  <div class="game-top-bar">
+    <div class="header">
+      <div class="team-panel">
+        <div class="score-box active" id="scoreBox0">
+          <span class="team-name" id="name0">Team A</span>
+          <span class="team-score" id="score0">0</span>
+        </div>
+        <div class="pu-tray" id="puTray0">
+          <button class="pu-btn" id="pu-swap-0" onclick="useSwap(0)">🔄 SWAP</button>
+          <button class="pu-btn" id="pu-5050-0" onclick="use5050(0)">✂️ 50/50</button>
+          <button class="pu-btn" id="pu-plus100-0" onclick="usePlus100(0)">💯 +100</button>
+        </div>
+      </div>
+      <div class="team-panel">
+        <div class="score-box" id="scoreBox1">
+          <span class="team-name" id="name1">Team B</span>
+          <span class="team-score" id="score1">0</span>
+        </div>
+        <div class="pu-tray" id="puTray1">
+          <button class="pu-btn" id="pu-plus100-1" onclick="usePlus100(1)">💯 +100</button>
+          <button class="pu-btn" id="pu-5050-1" onclick="use5050(1)">✂️ 50/50</button>
+          <button class="pu-btn" id="pu-swap-1" onclick="useSwap(1)">🔄 SWAP</button>
+        </div>
+      </div>
+    </div>
+    <button class="end-early-btn" onclick="confirmEndGame()">End Game Early</button>
+  </div>
+  <div class="board" id="jeopardyBoard"></div>
+</section>
+
+<!-- 5. QUESTION MODAL -->
+<div class="modal-overlay" id="questionModal">
+  <div class="modal-content">
+    <div class="modal-header" id="modalValue">For 100 Points</div>
+    <div class="question-text" id="modalQuestion"></div>
+    <div class="options-grid" id="modalOptions"></div>
+    
+    <div class="feedback-area hidden" id="modalFeedback">
+      <h3 id="feedbackText" style="margin:0; font-size: clamp(1.3rem, 2.8vh, 1.6rem); font-weight: 900;"></h3>
+      <p id="correctAnswerDisplay" class="hidden" style="font-weight:bold; color:#1e293b; margin-top:8px; font-size: 1.2rem;"></p>
+      <button class="btn-close hidden" id="nextActionBtn" onclick="closeModal()">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<!-- 6. END SCREEN & TALLY -->
+<section class="screen hidden" id="endScreen">
+  <div class="end-card" style="margin: auto;">
+    <h1 style="font-size: clamp(2.2rem, 5vw, 3.5rem); margin-bottom: 10px; color: var(--gold); text-shadow: 0 5px 15px rgba(0,0,0,0.6);">CONGRATULATIONS</h1>
+    <p id="winnerText" style="font-size: clamp(1.4rem, 3.5vw, 2rem); font-weight: 900; margin-bottom: 15px; color: #f8fafc;"></p>
+    
+    <div class="tally-box" id="tallyStats"></div>
+    
+    <button class="start-btn" onclick="location.reload()">PLAY AGAIN</button>
+  </div>
+</section>
+
+<script>
+const categories = ["The Screenplay", "Camera & Shots", "Filming Practices", "Context in Drama"];
+
+const questions = [
+  /* 100 (Idx 0) */ ["Which excerpt is an example of action/description?", ["A. ELLIE: “But what if I can't do better?”","B. BRENT: “Then try again.”","C. BRENT: *(softly)*","D. Ellie looks at her test paper, wiping her tears."], "D"],
+  /* 200 (Idx 1) */ ["Which part of the screenplay tells the reader where the scene takes place and when it occurs?", ["A. Ellie stands onstage in her graduation gown.","B. INT. AUDITORIUM – DAY – PRESENT","C. Ellie: Four years ago, I wasn't sure I'd make it here.","D. FADE TO:"], "B"],
+  /* 300 (Idx 2) */ ["What can be correctly inferred from the scene heading “EXT. SCHOOL GROUNDS – DAY”?", ["A. The scene takes place outside during the daytime.","B. The scene takes place inside the school during the daytime.","C. The scene takes place outside during an unspecified time.","D. The scene takes place inside the school before graduation."], "A"],
+  /* 400 (Idx 3 - SWAP) */ ["What is the main purpose of the parenthetical “(softly)” in Brent's dialogue?", ["A. It tells the actor how Brent should deliver his line.","B. It tells the actor where Brent should stand during his line.","C. It tells the audience why Brent decided to encourage Ellie.","D. It tells the reader what Brent should do after speaking."], "A"],
+  /* 500 (Idx 4) */ ["What is the function of the transition “FADE TO:” in the screenplay?", ["A. It signals a visual change from one scene to another.","B. It signals a character's change from one emotion to another.","C. It signals that a character has finished delivering a speech.","D. It signals that the story has returned to its original setting."], "A"],
+  /* 600 (Idx 5) */ ["Which sequence correctly shows the screenplay's movement through time?", ["A. Flashback → Present → Flash-forward → Present","B. Present → Flashback → Present → Flash-forward","C. Present → Flash-forward → Flashback → Present","D. Flash-forward → Present → Flashback → Present"], "B"],
+
+  /* 100 (Idx 6) */ ["If you want to film the flashback scene so that Ellie, Brent, and the surrounding school grounds can all be seen clearly, which camera shot would be most appropriate?", ["A. Extreme close-up","B. Long/wide shot","C. Over-the-shoulder shot","D. Medium close-up"], "B"],
+  /* 200 (Idx 7) */ ["During the flashback, Ellie looks at her test paper and begins to cry. If you want the audience to notice the tears in her eyes and her emotional reaction, which shot would be most effective?", ["A. Long/wide shot","B. Tracking shot","C. Extreme close-up","D. Over-the-shoulder shot"], "C"],
+  /* 300 (Idx 8) */ ["You want the conversation between Ellie and Brent to feel natural and balanced, without making either character appear powerful or weak. Which camera angle would best achieve this?", ["A. High angle","B. Low angle","C. Eye-level","D. Dutch angle"], "C"],
+  /* 400 (Idx 9) */ ["During Brent and Ellie's conversation, you want to show Ellie's reaction while keeping part of Brent's shoulder visible in the foreground. Which filming technique would you use?", ["A. Static shot","B. Over-the-shoulder shot","C. Long/wide shot","D. Extreme close-up"], "B"],
+  /* 500 (Idx 10 - 50/50) */ ["Suppose Ellie walks across the school grounds after talking with Brent, and you want the camera to move alongside her while keeping her in the frame. Which technique would be most appropriate?", ["A. Tracking shot","B. Static shot","C. Extreme close-up","D. Eye-level shot"], "A"],
+  /* 600 (Idx 11) */ ["While Ellie sits on the bench and looks at her test paper, you want the camera to remain completely still while allowing her actions to unfold within the frame. Which technique should you use?", ["A. Tracking shot","B. Over-the-shoulder shot","C. Static shot","D. Long/wide shot"], "C"],
+
+  /* 100 (Idx 12) */ ["The director wants the flashback to have enough light so that Ellie's facial expressions and Brent's reactions can be seen clearly, while still maintaining the mood of the scene. Which filming practice should the crew focus on?", ["A. Audio","B. Continuity","C. Camera stability","D. Lighting"], "D"],
+  /* 200 (Idx 13) */ ["During the flashback, Ellie quietly says, “But what if I can't do better?” The director wants the audience to hear her line clearly despite the noise from the school grounds. What should the filming crew prioritize?", ["A. Audio","B. Framing","C. Camera stability","D. Continuity"], "A"],
+  /* 300 (Idx 14) */ ["When filming Ellie and Brent's conversation, the director wants both characters to be positioned clearly within the frame without cutting off important parts of their bodies. Which filming practice is being applied?", ["A. Lighting","B. Framing","C. Audio","D. Continuity"], "B"],
+  /* 400 (Idx 15) */ ["To ensure they capture the best possible emotional performance from Ellie and have backup footage in case of technical errors, what standard practice should the crew follow?", ["A. Adjust the framing", "B. Change the lighting setup", "C. Record multiple takes", "D. Rely strictly on continuity"], "C"],
+  /* 500 (Idx 16) */ ["The crew films Ellie's reaction to her test paper several times. In every take, the test paper must remain in the same hand and Ellie's position must match the previous shot. Which filming practice is most important?", ["A. Lighting","B. Framing","C. Continuity","D. Audio"], "C"],
+  /* 600 (Idx 17) */ ["Why is “SUPER: ‘FOUR YEARS EARLIER…’” included before the school-ground scene?", ["A. It tells the audience that the story has moved into the past.", "B. It tells the audience that the story has moved into the future.", "C. It tells the audience that the location has changed to another school.", "D. It tells the audience that the graduation ceremony has already ended."], "A"],
+
+  /* 100 (Idx 18) */ ["Which scene functions as the flashback in the screenplay?", ["A. Ellie speaking to the graduating audience onstage","B. Ellie crying over her test paper with Brent nearby","C. Ellie speaking to the audience after remembering her past","D. Ellie teaching students in a classroom ten years later"], "B"],
+  /* 200 (Idx 19 - +100 PTS) */ ["Why is the final classroom scene considered a flash-forward?", ["A. It presents an event that occurs after the graduation scene.","B. It presents an event that occurs before the graduation scene.","C. It presents an event that occurs during the graduation ceremony.","D. It presents an event that occurs while Ellie remembers her childhood."], "A"],
+  /* 300 (Idx 20) */ ["What makes the school-ground scene a flashback rather than simply another scene?", ["A. It introduces a problem that Ellie needs to overcome.","B. It takes place in a location different from the auditorium.","C. It presents an event that occurred before the established present.","D. It includes dialogue between Ellie and another important character."], "C"],
+  /* 400 (Idx 21) */ ["Why does the writer return to the auditorium after showing the flashback?", ["A. It reconnects Ellie's past experience with her present achievement.","B. It introduces a completely different conflict for Ellie to overcome.","C. It explains that the graduation ceremony occurred before the flashback.","D. It shows that Ellie has forgotten the events that happened in the past."], "A"],
+  /* 500 (Idx 22) */ ["If you discover that the playwright, much like Ellie, failed a crucial exam in high school before eventually becoming a successful teacher, which context are you using to analyze the play?", ["A. Marxist Context","B. Biographical Context","C. Feminist Context","D. Historical Context"], "B"],
+  /* 600 (Idx 23) */ ["Suppose a critic analyzes the flashback by arguing it relies on gender stereotypes—portraying Ellie as helplessly emotional and Brent as the rational savior. Which context is being applied?", ["A. Biographical Context","B. Marxist Context","C. Feminist Context","D. Historical Context"], "C"]
+];
+
+let teams = ["Team A", "Team B"];
+let scores = [0, 0];
+let turn = 0; 
+let questionsPlayed = 0;
+let currentQ = null; 
+let activeCell = null;
+let powerUps = { 0: { swap: false, '5050': false, plus100: false }, 1: { swap: false, '5050': false, plus100: false } };
+
+let secretBoxes = {
+  3: 'swap',     // Screenplay - 400 pts
+  10: '5050',    // Camera & Shots - 500 pts
+  19: 'plus100'  // Context in Drama - 200 pts
+};
+
+let modalIsOpen = false;
+
+function toggleSetup() { document.getElementById("setupForm").classList.toggle("hidden"); }
+
+function showMechanics() {
+  document.getElementById("coverScreen").classList.add("hidden");
+  document.getElementById("mechanicsScreen").classList.remove("hidden");
+}
+
+function showScript() {
+  document.getElementById("mechanicsScreen").classList.add("hidden");
+  document.getElementById("scriptScreen").classList.remove("hidden");
+}
+
+function startGame() {
+  const t1 = document.getElementById("team1Input").value.trim();
+  const t2 = document.getElementById("team2Input").value.trim();
+  if(t1) teams[0] = t1;
+  if(t2) teams[1] = t2;
+  
+  updateUI();
+  buildBoard();
+  
+  document.getElementById("scriptScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+}
+
+function updateUI() {
+  document.getElementById("name0").textContent = teams[0];
+  document.getElementById("name1").textContent = teams[1];
+  document.getElementById("score0").textContent = scores[0];
+  document.getElementById("score1").textContent = scores[1];
+  
+  document.getElementById("scoreBox0").classList.toggle("active", turn === 0);
+  document.getElementById("scoreBox1").classList.toggle("active", turn === 1);
+
+  ['swap', '5050', 'plus100'].forEach(type => {
+    document.getElementById(`pu-${type}-0`).classList.toggle("active-pu", powerUps[0][type]);
+    document.getElementById(`pu-${type}-1`).classList.toggle("active-pu", powerUps[1][type]);
+  });
+}
+
+function buildBoard() {
+  const board = document.getElementById("jeopardyBoard");
+  board.innerHTML = "";
+  categories.forEach(cat => {
+    const div = document.createElement("div"); div.className = "category-title"; div.textContent = cat; board.appendChild(div);
+  });
+  
+  for(let row = 0; row < 6; row++) {
+    for(let col = 0; col < 4; col++) {
+      const pointValue = (row + 1) * 100;
+      const cell = document.createElement("div");
+      cell.className = "board-cell";
+      cell.textContent = pointValue;
+      const qIndex = (col * 6) + row; 
+      cell.onclick = () => openModal(cell, questions[qIndex], pointValue, qIndex);
+      board.appendChild(cell);
+    }
+  }
+}
+
+function openModal(cellElement, qData, points, qIndex) {
+  if(cellElement.classList.contains("played")) return;
+  activeCell = cellElement;
+  currentQ = { ...qData, points, qIndex };
+  modalIsOpen = true;
+  
+  document.getElementById("modalValue").textContent = `${teams[turn]}'s Turn • ${points} Points`;
+  document.getElementById("modalQuestion").textContent = qData[0];
+  document.getElementById("modalFeedback").classList.add("hidden");
+  document.getElementById("nextActionBtn").classList.add("hidden");
+  document.getElementById("correctAnswerDisplay").classList.add("hidden");
+  
+  const optionsDiv = document.getElementById("modalOptions");
+  optionsDiv.innerHTML = "";
+  
+  qData[1].forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn"; btn.textContent = opt;
+    btn.onclick = () => checkAnswer(index, btn, optionsDiv.children);
+    optionsDiv.appendChild(btn);
+  });
+  
+  document.getElementById("questionModal").classList.add("active");
+}
+
+function checkAnswer(selectedIndex, selectedBtn, allBtns) {
+  const correctLetter = currentQ[2];
+  const selectedLetter = String.fromCharCode(65 + selectedIndex);
+  
+  Array.from(allBtns).forEach((btn, i) => {
+    btn.disabled = true;
+    if(String.fromCharCode(65 + i) === correctLetter) btn.classList.add("correct");
+  });
+  
+  const fbArea = document.getElementById("modalFeedback");
+  const fbText = document.getElementById("feedbackText");
+  fbArea.classList.remove("hidden");
+  
+  if (selectedLetter === correctLetter) {
+    fbArea.style.borderColor = "#10b981";
+    fbArea.style.backgroundColor = "#dcfce7";
+    fbText.style.color = "#047857";
+    fbText.textContent = `Correct! ${teams[turn]} gets ${currentQ.points} Points.`;
+    scores[turn] += currentQ.points;
+    
+    if(secretBoxes[currentQ.qIndex]) {
+      let puType = secretBoxes[currentQ.qIndex];
+      powerUps[turn][puType] = true; 
+      showToast(puType);
+      delete secretBoxes[currentQ.qIndex]; 
+    }
+  } else {
+    selectedBtn.classList.add("wrong");
+    fbArea.style.borderColor = "#f43f5e";
+    fbArea.style.backgroundColor = "#fee2e2";
+    fbText.style.color = "#b91c1c";
+    fbText.textContent = "Incorrect! No points awarded.";
+    document.getElementById("correctAnswerDisplay").textContent = "Correct Answer: " + correctLetter;
+    document.getElementById("correctAnswerDisplay").classList.remove("hidden");
+  }
+  
+  updateUI();
+  document.getElementById("nextActionBtn").classList.remove("hidden");
+}
+
+function showToast(type) {
+  const names = { swap: 'Swap Scores', '5050': '50/50', plus100: '+100 Bonus Points' };
+  const toast = document.getElementById("toast");
+  toast.textContent = `🌟 ${teams[turn]} found a [ ${names[type]} ] Power-Up!`;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+function useSwap(teamIdx) {
+  if(teamIdx !== turn) return alert("You can only use this on your turn!");
+  if(!powerUps[turn]['swap']) return;
+  powerUps[turn]['swap'] = false;
+  
+  [scores[0], scores[1]] = [scores[1], scores[0]];
+  updateUI();
+  
+  const toast = document.getElementById("toast");
+  toast.textContent = "🔄 Scores Swapped!";
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
+function use5050(teamIdx) {
+  if(teamIdx !== turn) return alert("You can only use this on your turn!");
+  if(!modalIsOpen) return alert("Use 50/50 during an active question!");
+  if(!powerUps[turn]['5050']) return;
+  powerUps[turn]['5050'] = false;
+  updateUI();
+
+  const correctIndex = currentQ[2].charCodeAt(0) - 65;
+  const btns = document.querySelectorAll(".option-btn");
+  let wrongIndices = [0,1,2,3].filter(i => i !== correctIndex);
+  wrongIndices = wrongIndices.sort(() => 0.5 - Math.random()).slice(0, 2); 
+  wrongIndices.forEach(idx => btns[idx].classList.add("faded"));
+
+  const toast = document.getElementById("toast");
+  toast.textContent = "✂️ 50/50 Applied: Two wrong answers removed!";
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
+function usePlus100(teamIdx) {
+  if(teamIdx !== turn) return alert("You can only use this on your turn!");
+  if(!powerUps[turn]['plus100']) return;
+  powerUps[turn]['plus100'] = false;
+  
+  scores[turn] += 100;
+  updateUI();
+  
+  const toast = document.getElementById("toast");
+  toast.textContent = `💯 ${teams[turn]} used +100 Bonus Points!`;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2500);
+}
+
+function confirmEndGame() {
+  if(confirm("Are you sure you want to end the game early and show final tallies?")) {
+    showEndScreen();
+  }
+}
+
+function closeModal() {
+  document.getElementById("questionModal").classList.remove("active");
+  activeCell.classList.add("played");
+  questionsPlayed++;
+  turn = 1 - turn; 
+  modalIsOpen = false;
+  updateUI();
+  
+  if(questionsPlayed >= 24) setTimeout(showEndScreen, 600);
+}
+
+function showEndScreen() {
+  document.getElementById("questionModal").classList.remove("active");
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+  
+  let result = "";
+  if (scores[0] === scores[1]) result = `It's a tie!`;
+  else if (scores[0] > scores[1]) result = `🏆 ${teams[0]} Wins!`;
+  else result = `🏆 ${teams[1]} Wins!`;
+  
+  document.getElementById("winnerText").textContent = result;
+  
+  document.getElementById("tallyStats").innerHTML = `
+    <div style="font-size: 1.3rem; margin-bottom: 12px; color: #bae6fd;">
+      <b>Final Score Tally</b><br>
+      ${teams[0]}: <b>${scores[0]} pts</b> &nbsp;|&nbsp; ${teams[1]}: <b>${scores[1]} pts</b>
+    </div>
+    <div style="font-size: 1rem; color: #cbd5e1;">
+      Questions Completed: <b>${questionsPlayed} / 24</b>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
